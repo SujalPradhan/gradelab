@@ -1,0 +1,24 @@
+{
+  "name": "gradelab",
+  "version": "1.0.0",
+  "description": "Browser colour grading with an agent",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test",
+    "site": "npx --yes http-server@14 docs -p 4800 -c-1 -o"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "@anthropic-ai/foundry-sdk": "^1.2.3",
+    "@anthropic-ai/sdk": "^1.25.0",
+    "playwright-core": "^1.66.1"
+  },
+  "type": "module",
+  "private": true,
+  "bin": {
+    "gradelab": "cli.mjs"
+  },
+  "engines": {
+    "node": ">=20.12"
+  }
+}
