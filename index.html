@@ -1,16 +1,16 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>GradeLab</title>
 <meta name="claude:search" content="A video colour grading studio that runs in the browser. Open a log or normal clip, or try a sample, then tap a suggestion or describe a look and an assistant moves the sliders. Drag the line on the picture to compare before and after, then export an MP4. Also called a colour grader, log to Rec.709 tool or LUT-style video editor.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head><body>
-<claude-header><b>GradeLab</b><span id="name">Loading the demo clip</span><span class="sp"></span>
+<claude-header><b>GradeLab</b><span id="name">Loading a sample clip</span><span class="sp"></span>
 <button id="ai" class="pill" aria-haspopup="dialog">Connect AI</button>
 <label class="btn">Open video<input type="file" id="file" accept="video/*,.mov,.mkv" class="vh"></label><button id="export" class="main" disabled>Export</button></claude-header>
 <main>
 <section id="stage"><div id="view"><canvas id="c" aria-label="Graded preview"></canvas><span id="badge" hidden></span>
 <div id="split" hidden><span class="tag l">Before</span><span class="tag r">After</span><div id="handle" role="slider" tabindex="0" aria-label="Before and after divider" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
-<div id="ring" hidden></div><p id="aimhint" hidden>Tap the person in the picture</p><p id="empty">Loading the demo clip</p></div>
+<div id="ring" hidden></div><p id="aimhint" hidden>Tap the person in the picture</p><p id="empty">Loading a sample clip</p></div>
 <div id="bar"><button id="play" disabled>Play</button><input type="range" id="seek" min="0" max="1" step="0.001" value="0" aria-label="Position" disabled><output id="time">0:00</output>
 <button id="compare" aria-pressed="false" title="Drag the line on the picture to compare">Before / after</button></div></section>
-<section id="gallery" aria-label="Sample clips"><h2>Try a sample clip</h2><div id="clips"></div><p class="credit">Office, portrait and meeting clips: <a href="https://github.com/intel-iot-devkit/sample-videos" target="_blank" rel="noopener">Intel IoT DevKit sample videos</a>, CC BY 4.0, trimmed.</p></section>
+<section id="gallery" aria-label="Sample clips"><h2>Try a sample clip</h2><div id="clips"></div><p class="credit">Beach and shore: <a href="https://github.com/shotstack/test-media" target="_blank" rel="noopener">Shotstack test media</a>, CC0. Portrait: <a href="https://github.com/intel-iot-devkit/sample-videos" target="_blank" rel="noopener">Intel IoT DevKit sample videos</a>, CC BY 4.0. Both trimmed.</p></section>
 <aside id="side">
 <div id="agent" class="card"><div id="log" aria-live="polite"><p class="hint" id="intro">Tap a suggestion and watch the assistant move the sliders, or describe the look you want.</p></div>
 <div id="ideas"><button id="lucky" class="main">Surprise me</button></div>

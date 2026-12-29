@@ -49,7 +49,7 @@ Because of `set`, `get` and `params`, Claude Code or Codex can also drive the op
 The page at the top of this repository (`index.html`) is the same editor with no server: decoding, grading and export all happen in the browser. GitHub Pages serves it at https://sujalpradhan.github.io/gradelab/, and any other static host works too.
 Run it locally with `npm run site`, then open http://localhost:4800.
 
-It opens on the original log clip. **Try a sample clip** under the picture swaps in one of four clips, and the suggestion buttons (or **Surprise me**) show the assistant at work in one tap. With no AI connected they replay a saved look, so anyone can try it before signing in. **Before / after** shows a line on the picture you can drag.
+It opens on the flat beach clip. **Try a sample clip** under the picture swaps in one of four clips, and the suggestion buttons (or **Surprise me**) show the assistant at work in one tap. With no AI connected they replay a saved look, so anyone can try it before signing in. **Before / after** shows a line on the picture you can drag.
 
 **Connect AI** (top right) offers, outside claude.ai:
 
@@ -62,6 +62,6 @@ Keys stay in that browser and are never part of the files. Plain model names go 
 
 Sign in with ChatGPT is not offered: as of December 2026, using a ChatGPT plan from another app is open to selected partners and to open-source apps that run on the user's own computer, not to hosted pages.
 
-`demo.mp4` is the original log clip, and a personal one. The page opens it untouched. Anyone who can open the site can download it, so swap it before hosting publicly if that matters. The other samples in `samples/` are trimmed from [Intel IoT DevKit sample videos](https://github.com/intel-iot-devkit/sample-videos) (CC BY 4.0); the page credits them under the gallery.
+The sample clips are in `samples/`: a beach and a rocky shore from [Shotstack test media](https://github.com/shotstack/test-media) (CC0), the same beach made flat like log footage so the full grade shows, and a portrait from [Intel IoT DevKit sample videos](https://github.com/intel-iot-devkit/sample-videos) (CC BY 4.0). `samples/SOURCES.md` lists what was changed; the page credits them under the gallery.
 
 The assistant shows its own cursor while it works and drags each slider it changes. Press Escape, or touch the controls, to skip the animation.

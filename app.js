@@ -1,5 +1,5 @@
 import {Engine} from './engine.js';
-import {SPEC,NEUTRAL,PRESETS,clean} from './params.js';
+import {SPEC,NEUTRAL,clean} from './params.js';
 import {ask,connect,onClaude} from './agent.js';
 import {exportVideo} from './exporter.js';
 import {Cursor} from './cursor.js';
@@ -72,7 +72,7 @@ async function open(f,name,s=null){
   eng.load(v);const l=eng.levels();eng.span=l.whiteIn-l.blackIn;isLog=s?.log??(l.blackIn>.05||l.whiteIn<.93);
   media={name,url,log:isLog,width:v.videoWidth,height:v.videoHeight,duration:v.duration};
   // your own normal clips start with skin grading off: warm walls can pass for skin, and the AI or "Separate skin" can turn it on
-  base={...NEUTRAL,...(s?.id==='gym'?{}:s?.frame||{...FRAME_FOR_OTHER_CLIPS,...(isLog?{}:{skinOn:0})})};P={...base};undo=[];$('undo').disabled=true;touchedCompare=false;setCompare(false);
+  base={...NEUTRAL,...(s?.frame||{...FRAME_FOR_OTHER_CLIPS,...(isLog?{}:{skinOn:0})})};P={...base};undo=[];$('undo').disabled=true;touchedCompare=false;setCompare(false);
   paint();draw();for(const i of['play','seek','export'])$(i).disabled=false;fillIdeas();fillLooks();
   for(const b of document.querySelectorAll('#clips button'))b.setAttribute('aria-pressed',b.dataset.id===s?.id);
   if(url)await whole();}
@@ -91,11 +91,10 @@ for(const s of SAMPLES){const b=el('button',{type:'button',className:'clip',titl
   b.onclick=guard(async()=>{if(busy)return;await open(s.src,s.name,s);say(`Opened "${s.name}". Tap a suggestion to see what the assistant does with it.`,'hint');});$('clips').append(b);}
 
 // ---- suggestions and looks
-const ideas=()=>sample?.ideas||(media?.url===false?['Make the person stand out',...IDEAS.slice(1)]:IDEAS);
+const ideas=()=>sample?.ideas||IDEAS;
 function fillIdeas(){for(const b of[...$('ideas').querySelectorAll('.idea')])b.remove();for(const t of ideas().slice(0,4)){const b=el('button',{type:'button',className:'idea',textContent:t});b.onclick=()=>run(t);$('ideas').append(b);}}
 function fillLooks(){const box=$('looks');box.replaceChildren();const add=(n,f)=>{const b=el('button',{type:'button',textContent:n});b.onclick=f;box.append(b);};
-  for(const n of IDEAS)add(n.replace('Make the person stand out','Person pops'),()=>media&&apply(n));
-  if(isLog)for(const n of['Bronze gym','Hard light'])add(n,()=>media&&set({...(untouchedLevels()?measured():{}),...PRESETS[n]}));
+  for(const n of IDEAS)if(n!=='Make the person stand out'||!sample?.ideas)add(n.replace('Make the person stand out','Person pops'),()=>media&&apply(n));
   if(last&&Object.keys(last).length)add('My last look',()=>set(last));}
 const untouchedLevels=()=>P.blackIn===NEUTRAL.blackIn&&P.whiteIn===NEUTRAL.whiteIn;
 // a look on an untouched clip also sets the black and white points
@@ -195,5 +194,5 @@ $('levels').onclick=()=>{if(media)set(measured());};$('reset').onclick=()=>{set(
 $('undo').onclick=guard(async()=>{const u=undo.pop();$('undo').disabled=!undo.length;if(!u)return;P=u;paint();keep();});
 
 // ---- start
-try{eng=new Engine($('c'));paint();connectAI();const d=open(SAMPLES[0].src,'Original log clip',SAMPLES[0]);loop();await d;}
+try{eng=new Engine($('c'));paint();connectAI();const d=open(SAMPLES[0].src,SAMPLES[0].name,SAMPLES[0]);loop();await d;}
 catch(e){toast(e.message);if(!media)$('empty').textContent=e.message;}
