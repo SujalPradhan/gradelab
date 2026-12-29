@@ -49,8 +49,19 @@ Because of `set`, `get` and `params`, Claude Code or Codex can also drive the op
 The page at the top of this repository (`index.html`) is the same editor with no server: decoding, grading and export all happen in the browser. GitHub Pages serves it at https://sujalpradhan.github.io/gradelab/, and any other static host works too.
 Run it locally with `npm run site`, then open http://localhost:4800.
 
-Outside claude.ai the assistant uses [AI Pipe](https://aipipe.org). Paste your token under "AI Pipe settings". It stays in that browser and is never part of the files. Plain model names go to OpenAI, `provider/model` names to OpenRouter.
+It opens on the original log clip. **Try a sample clip** under the picture swaps in one of four clips, and the suggestion buttons (or **Surprise me**) show the assistant at work in one tap. With no AI connected they replay a saved look, so anyone can try it before signing in. **Before / after** shows a line on the picture you can drag.
 
-`demo.mp4` is the original log clip, and a personal one. The page opens it untouched. Anyone who can open the site can download it, so swap it before hosting publicly if that matters.
+**Connect AI** (top right) offers, outside claude.ai:
+
+- **Sign in with AI Pipe**: goes to aipipe.org and comes back signed in, no copy and paste. Tokens last 7 days; the page says when one has expired.
+- **Sign in with OpenRouter**: the OpenRouter PKCE flow, which creates a key on the person's own OpenRouter account.
+- **Use my Claude plan**: opens the claude.ai copy of GradeLab, where the assistant runs on the visitor's own Claude plan.
+- **Paste a key**: an AI Pipe token, or an OpenAI, OpenRouter or Anthropic key. Spaces, quotes and a leading "Bearer" are removed, and the kind of key is detected.
+
+Keys stay in that browser and are never part of the files. Plain model names go to OpenAI (through AI Pipe for AI Pipe tokens), `provider/model` names to OpenRouter.
+
+Sign in with ChatGPT is not offered: as of December 2026, using a ChatGPT plan from another app is open to selected partners and to open-source apps that run on the user's own computer, not to hosted pages.
+
+`demo.mp4` is the original log clip, and a personal one. The page opens it untouched. Anyone who can open the site can download it, so swap it before hosting publicly if that matters. The other samples in `samples/` are trimmed from [Intel IoT DevKit sample videos](https://github.com/intel-iot-devkit/sample-videos) (CC BY 4.0); the page credits them under the gallery.
 
 The assistant shows its own cursor while it works and drags each slider it changes. Press Escape, or touch the controls, to skip the animation.

@@ -1,19 +1,36 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>GradeLab</title>
-<meta name="claude:search" content="A video colour grading studio that runs in the browser. Open a log or normal clip, adjust light, skin, muscle definition, background and crop with sliders or presets, or ask an assistant for a look in plain words, then export an MP4. Dark editing screen with a large preview and a control panel. Also called a colour grader, log to Rec.709 tool or LUT-style video editor.">
-<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head><body>
+<meta name="claude:search" content="A video colour grading studio that runs in the browser. Open a log or normal clip, or try a sample, then tap a suggestion or describe a look and an assistant moves the sliders. Drag the line on the picture to compare before and after, then export an MP4. Also called a colour grader, log to Rec.709 tool or LUT-style video editor.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head><body>
 <claude-header><b>GradeLab</b><span id="name">Loading the demo clip</span><span class="sp"></span>
+<button id="ai" class="pill" aria-haspopup="dialog">Connect AI</button>
 <label class="btn">Open video<input type="file" id="file" accept="video/*,.mov,.mkv" class="vh"></label><button id="export" class="main" disabled>Export</button></claude-header>
 <main>
-<section id="stage"><div id="view"><canvas id="c" aria-label="Graded preview"></canvas><span id="badge" hidden></span><p id="empty">Loading the demo clip</p></div>
+<section id="stage"><div id="view"><canvas id="c" aria-label="Graded preview"></canvas><span id="badge" hidden></span>
+<div id="split" hidden><span class="tag l">Before</span><span class="tag r">After</span><div id="handle" role="slider" tabindex="0" aria-label="Before and after divider" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
+<div id="ring" hidden></div><p id="aimhint" hidden>Tap the person in the picture</p><p id="empty">Loading the demo clip</p></div>
 <div id="bar"><button id="play" disabled>Play</button><input type="range" id="seek" min="0" max="1" step="0.001" value="0" aria-label="Position" disabled><output id="time">0:00</output>
-<span id="views"><button id="orig">Hold for original</button><button id="mask" aria-pressed="false">Show skin</button><button id="aim" aria-pressed="false">Aim at subject</button></span></div></section>
-<aside><div id="agent"><div id="log" aria-live="polite"><p class="hint">This is the untouched clip. Pick a preset, or describe a look, for example "make my forearm veins stand out but keep the skin natural".</p></div>
-<form id="ask"><textarea id="prompt" rows="2" placeholder="Describe the change" aria-label="Request"></textarea><div class="row"><label class="chk"><input type="checkbox" id="share" checked> Send the current frame, so it can see the picture</label><button class="main" id="send">Ask</button></div>
-<details id="pipe" hidden><summary>AI Pipe settings</summary><p class="hint">Get a token at <a href="https://aipipe.org/login" target="_blank" rel="noopener">aipipe.org/login</a>. It is kept in this browser only and lasts 7 days.</p>
-<label>Token<input type="password" id="token" autocomplete="off" spellcheck="false"></label><label>Model<input id="model" autocomplete="off" spellcheck="false" placeholder="gpt-5.4-mini"></label></details><p id="setup" class="hint" hidden></p></form></div>
-<div id="tools"><select id="preset" aria-label="Preset"><option value="">Presets</option></select><button id="levels" title="Set black and white points from this frame">Auto levels</button><button id="undo" disabled>Undo</button><button id="reset" title="Back to the untouched clip">Reset</button></div>
-<div id="controls"></div></aside></main>
+<button id="compare" aria-pressed="false" title="Drag the line on the picture to compare">Before / after</button></div></section>
+<section id="gallery" aria-label="Sample clips"><h2>Try a sample clip</h2><div id="clips"></div><p class="credit">Office, portrait and meeting clips: <a href="https://github.com/intel-iot-devkit/sample-videos" target="_blank" rel="noopener">Intel IoT DevKit sample videos</a>, CC BY 4.0, trimmed.</p></section>
+<aside id="side">
+<div id="agent" class="card"><div id="log" aria-live="polite"><p class="hint" id="intro">Tap a suggestion and watch the assistant move the sliders, or describe the look you want.</p></div>
+<div id="ideas"><button id="lucky" class="main">Surprise me</button></div>
+<form id="ask"><textarea id="prompt" rows="2" placeholder="Or describe it, like &quot;make me pop, keep skin natural&quot;" aria-label="Request"></textarea><button class="main" id="send">Ask</button></form>
+<p id="setup" class="hint" hidden></p></div>
+<div class="card"><h3>Instant looks</h3><div id="looks"></div>
+<div id="tools"><button id="levels" title="Set black and white points from this frame">Auto levels</button><button id="undo" disabled>Undo</button><button id="reset" title="Back to the untouched clip">Reset</button></div></div>
+<div id="controls" class="card"><h3>Fine-tune</h3></div></aside></main>
+<dialog id="aidlg" aria-labelledby="aih"><h2 id="aih">Connect an AI</h2>
+<p class="hint">The AI looks at one still from your clip and moves the sliders for you. Use whichever account you already have.</p>
+<div id="ways"><button id="signPipe" class="main">Sign in with AI Pipe</button><button id="signOR">Sign in with OpenRouter</button>
+<a id="useClaude" class="btn" href="https://claude.ai/artifact/P6NoLVQCiqL8JYPTxoBnoF" target="_blank" rel="noopener">Use my Claude plan</a></div>
+<details id="paste"><summary>Paste a key instead</summary><label for="token">AI Pipe token, or an OpenAI, OpenRouter or Anthropic key</label>
+<div class="row"><input type="password" id="token" autocomplete="off" spellcheck="false" autocapitalize="off"><button id="pasteBtn" type="button">Paste</button></div>
+<label for="model">Model</label><input id="model" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="gpt-5.4-mini"></details>
+<p id="aimsg" class="hint" aria-live="polite"></p>
+<label class="chk"><input type="checkbox" id="share" checked> Send one still so it can see the picture</label>
+<p class="hint small">Your key stays in this browser. Only the still and the slider values go to the AI you pick, never the video.</p>
+<div class="row end"><button id="forget" type="button">Disconnect</button><button id="aiclose" class="main" type="button">Done</button></div></dialog>
 <dialog id="dlg"><h2>Export</h2><div class="row"><label>From (s)<input id="from" type="number" min="0" step="0.1"></label><label>To (s)<input id="to" type="number" min="0" step="0.1"></label></div>
 <label>Size<select id="quality"><option value="share">Small, easy to send</option><option value="max">Best quality</option></select></label>
-<progress id="prog" max="1" value="0" hidden></progress><p id="exmsg" class="hint"></p><div class="row"><button id="cancel">Close</button><button id="go" class="main">Export</button><button id="save" class="main" hidden>Save video</button></div></dialog>
+<progress id="prog" max="1" value="0" hidden></progress><p id="exmsg" class="hint"></p><div class="row end"><button id="cancel">Close</button><button id="go" class="main">Export</button><button id="save" class="main" hidden>Save video</button></div></dialog>
 <div id="toast" role="alert" hidden></div><video id="v" playsinline loop hidden></video><script type="module" src="app.js"></script></body></html>

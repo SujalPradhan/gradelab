@@ -23,12 +23,12 @@ stat:`uniform sampler2D a,b;void main(){float n=texture(a,uv).a,m=texture(b,uv).
 ab:`uniform sampler2D a;uniform float eps;uniform int self;void main(){vec4 s=texture(a,uv);float v=s.a-s.r*s.r;
  float k=self==1?v/(v+eps):(s.b-s.r*s.g)/(v+eps);o=vec4(k,(self==1?s.r:s.g)-k*s.r,0,1);}`,
 wt:`uniform sampler2D a,b;void main(){vec4 t=texture(a,uv);float m=texture(b,uv).r;o=vec4(t.r*m,t.g*m,t.a*m,m);}`,
-fin:`uniform sampler2D a,mAB,gA,gB,sk,wd,lut;uniform vec2 px,sub;uniform vec4 crop;uniform float asp,bk,wt,showMask,raw,seed;
+fin:`uniform sampler2D a,mAB,gA,gB,sk,wd,lut;uniform vec2 px,sub;uniform vec4 crop;uniform float asp,bk,wt,showMask,raw,seed,split;
 uniform float contrast,exposure,temperature,tint,saturation,skinLight,definition,veins,skinSat,bronze,evenness,bgLight,wallDim,reds,coolShadows,vignette,grain;
 float N(vec3 c){return clamp((dot(c,W)-bk)/(wt-bk),0.,1.);}
 float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031+seed);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec3 ch(vec2 c){return vec3(c.x,-(W.r*c.x+W.b*c.y)/W.g,c.y);}
-void main(){vec2 u=crop.xy+uv*crop.zw;vec3 x=texture(a,u).rgb;if(raw>.5){o=vec4(x,1);return;}
+void main(){vec2 u=crop.xy+uv*crop.zw;vec3 x=texture(a,u).rgb;if(raw>.5||uv.x<split){o=vec4(x,1);return;}
  float Y=dot(x,W);vec3 C=x-Y;float n=N(x);
  float f=0.,w=0.;for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){float k=exp(-float(i*i+j*j)/2.42);f+=k*N(texture(a,u+px*vec2(i,j)).rgb);w+=k;}f/=w;
  vec2 q=texture(mAB,u).rg;float m=smoothstep(.12,.85,q.x*n+q.y);
@@ -88,7 +88,7 @@ export class Engine{
   const w=this.w=s.videoWidth||s.naturalWidth||s.width,h=this.h=s.videoHeight||s.naturalHeight||s.height;
   if(deep)g.texImage2D(g.TEXTURE_2D,0,g.RGBA16UI,w,h,0,g.RGBA_INTEGER,g.UNSIGNED_SHORT,s.data);else g.texImage2D(g.TEXTURE_2D,0,g.RGBA8,g.RGBA,g.UNSIGNED_BYTE,s);
   const f=this.tex('full',w,h,true);this.run(deep?'u16':'u8',f,{a:this.src});g.bindTexture(g.TEXTURE_2D,f.t);g.generateMipmap(g.TEXTURE_2D);this.frame++;}
- render(params,{mask=false,original=false,width,height,flip=true}={}){
+ render(params,{mask=false,original=false,width,height,flip=true,split=0}={}){
   if(!this.w)return;const g=this.g,p={...DEFAULTS,...params},full=this.T.full,{w,h}=this,asp=h/w;
   const k=360/Math.min(w,h),lw=Math.round(w*k),lh=Math.round(h*k),bk=p.blackIn,wt=Math.max(p.whiteIn,bk+.05);
   const L=(n)=>this.tex(n,lw,lh);
@@ -109,7 +109,7 @@ export class Engine{
   const z=1/p.zoom,cx=(1-z)*p.cropX,cy=(1-z)*p.cropY;
   // uv.y=0 is the top row of the picture; flip so the canvas shows it upright
   const S=Math.min(w,h)/720;
-  this.run('fin',null,{...p,...(this.last||{}),a:full,lut:this.lut,px:[S/w,S/h],sub:[p.subjectX,p.subjectY],crop:flip?[cx,cy+z,z,-z]:[cx,cy,z,z],asp,bk,wt,showMask:+mask,raw:+original,seed:(this.frame%97)/97});
+  this.run('fin',null,{...p,...(this.last||{}),a:full,lut:this.lut,px:[S/w,S/h],sub:[p.subjectX,p.subjectY],crop:flip?[cx,cy+z,z,-z]:[cx,cy,z,z],asp,bk,wt,showMask:+mask,raw:+original,split,seed:(this.frame%97)/97});
  }
  read(buf){const g=this.g,{width:w,height:h}=this.canvas;buf??=new Uint8Array(w*h*4);g.readPixels(0,0,w,h,g.RGBA,g.UNSIGNED_BYTE,buf);return buf;}
  /** Percentile black/white points, for log or flat footage. */
