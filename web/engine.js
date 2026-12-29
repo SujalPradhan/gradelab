@@ -24,7 +24,7 @@ ab:`uniform sampler2D a;uniform float eps;uniform int self;void main(){vec4 s=te
  float k=self==1?v/(v+eps):(s.b-s.r*s.g)/(v+eps);o=vec4(k,(self==1?s.r:s.g)-k*s.r,0,1);}`,
 wt:`uniform sampler2D a,b;void main(){vec4 t=texture(a,uv);float m=texture(b,uv).r;o=vec4(t.r*m,t.g*m,t.a*m,m);}`,
 fin:`uniform sampler2D a,mAB,gA,gB,sk,wd,lut;uniform vec2 px,sub;uniform vec4 crop;uniform float asp,bk,wt,showMask,raw,seed;
-uniform float exposure,temperature,tint,saturation,skinLight,definition,veins,skinSat,bronze,evenness,bgLight,wallDim,reds,coolShadows,vignette,grain;
+uniform float contrast,exposure,temperature,tint,saturation,skinLight,definition,veins,skinSat,bronze,evenness,bgLight,wallDim,reds,coolShadows,vignette,grain;
 float N(vec3 c){return clamp((dot(c,W)-bk)/(wt-bk),0.,1.);}
 float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031+seed);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec3 ch(vec2 c){return vec3(c.x,-(W.r*c.x+W.b*c.y)/W.g,c.y);}
@@ -36,13 +36,13 @@ void main(){vec2 u=crop.xy+uv*crop.zw;vec3 x=texture(a,u).rgb;if(raw>.5){o=vec4(
  q=texture(gA,u).rg;float mid=q.x*n+q.y;q=texture(gB,u).rg;float broad=q.x*n+q.y;
  vec4 wdv=texture(wd,u);float wide=wdv.b/(wdv.a+1e-3);if(wdv.a<.004)wide=n;
  float ns=n+.5*definition*(n-wide)*m+definition*(mid-broad)+2.*veins*(f-mid)-.035*definition;
- float nb=n+.25*(mid-broad)+.35*(f-mid);
+ float gr=min(contrast,1.);float nb=n+gr*(.25*(mid-broad)+.35*(f-mid));
  float L=texture(lut,vec2(clamp(mix(nb,ns,m),0.,1.)*(1023./1024.)+.5/1024.,.5)).r*exp2(exposure);
  vec2 p=(u-sub)*vec2(1.,asp);float fig=1.-smoothstep(.6,1.25,length(p/vec2(.35,.46)));
  float vig=1.-vignette*smoothstep(.55,1.55,length(p/vec2(.555,.72)));
- float Ls=L*skinLight+.01;Ls=Ls>.6?.6+.32*tanh((Ls-.6)/.32):Ls;
+ float Ls=L*skinLight+.01;Ls=Ls>.6?.6+.32*tanh((Ls-.6)/.32):Ls;Ls=mix(L*skinLight,Ls,gr);
  float neu=1.-smoothstep(.02,.05,max(abs(C.r),max(abs(C.g),abs(C.b))));float hl=smoothstep(.80,.97,n);
- float Lb=mix(L*max(bgLight+.18*fig-wallDim*neu*smoothstep(.35,.5,n),.05)*vig,L,hl);
+ float Lb=mix(L*max(bgLight+.18*fig*clamp((1.-bgLight)/.3,0.,1.)-wallDim*neu*smoothstep(.35,.5,n),.05)*vig,L,hl);
  L=mix(Lb,Ls*max(vig,.97),m);
  float redk=smoothstep(.02,.06,C.r)*(1.-m);vec3 cb=C*(saturation*(1.+redk*reds*.6));
  vec4 s=texture(sk,u);vec3 even=ch(s.rg/(s.a+1e-3));
@@ -50,7 +50,7 @@ void main(){vec2 u=crop.xy+uv*crop.zw;vec3 x=texture(a,u).rgb;if(raw>.5){o=vec4(
  vec3 c=mix(cb,cs,m);
  vec3 r=L+c*clamp(L/max(n,.05),0.,1.5);
  float sh=(1.-smoothstep(.05,.5,L))*(1.-m)*smoothstep(0.,.06,L);r+=sh*coolShadows*vec3(-.014,.001,.018);
- r*=1.+m*step(.01,skinSat)*vec3(.035,-.008,-.05)*min(skinSat/2.85,1.);
+ r*=1.+m*step(.01,skinSat)*vec3(.035,-.008,-.05)*min(skinSat/2.85,1.)*(skinSat<1.?1.:clamp((skinSat-1.)/.5,0.,1.));
  r*=vec3(1.+.12*temperature+.04*tint,1.-.06*tint,1.-.14*temperature+.04*tint);
  float g=hash(gl_FragCoord.xy)-.5;r+=g*(grain*.05+.004);
  o=vec4(clamp(r,0.,1.),1);}`};
@@ -94,7 +94,7 @@ export class Engine{
   const L=(n)=>this.tex(n,lw,lh);
   if(!original){
    const an=this.run('ana',L('an'),{a:full,bk,wt}),bl=this.sep(an,L('bl'),0,1.25);
-   let m=this.run('key',L('m0'),{a:bl,on:p.skinOn,sens:p.keySens,floorY:p.keyFloor,asp,nrm:Math.min(1.2,Math.max(.4,1-(wt-bk-.652)*1.72)),sub:[p.subjectX,p.subjectY,p.subjectSize]});
+   let m=this.run('key',L('m0'),{a:bl,on:p.skinOn,sens:p.keySens,floorY:p.keyFloor,asp,nrm:Math.min(1.2,Math.max(.4,1-((this.span||wt-bk)-.652)*1.72)),sub:[p.subjectX,p.subjectY,p.subjectSize]});
    m=this.sep(m,L('m1'),2,2);m=this.sep(m,L('m0'),3,4);m=this.sep(m,L('m1'),2,2);
    const st=this.run('stat',L('st'),{a:an,b:m});
    const gf=(name,r,eps,self)=>{const s=this.sep(st,L('s1'),1,r),c=this.run('ab',L('s2'),{a:s,eps,self});return this.sep(c,L(name),1,r);};

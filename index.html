@@ -4,14 +4,14 @@
 <claude-header><b>GradeLab</b><span id="name">Loading the demo clip</span><span class="sp"></span>
 <label class="btn">Open video<input type="file" id="file" accept="video/*,.mov,.mkv" class="vh"></label><button id="export" class="main" disabled>Export</button></claude-header>
 <main>
-<section id="stage"><div id="view"><canvas id="c" aria-label="Graded preview"></canvas><p id="empty">Loading the demo clip</p></div>
+<section id="stage"><div id="view"><canvas id="c" aria-label="Graded preview"></canvas><span id="badge" hidden></span><p id="empty">Loading the demo clip</p></div>
 <div id="bar"><button id="play" disabled>Play</button><input type="range" id="seek" min="0" max="1" step="0.001" value="0" aria-label="Position" disabled><output id="time">0:00</output>
 <span id="views"><button id="orig">Hold for original</button><button id="mask" aria-pressed="false">Show skin</button><button id="aim" aria-pressed="false">Aim at subject</button></span></div></section>
-<aside><div id="agent"><div id="log" aria-live="polite"><p class="hint">Describe a look, for example "make my forearm veins stand out but keep the skin natural".</p></div>
+<aside><div id="agent"><div id="log" aria-live="polite"><p class="hint">This is the untouched clip. Pick a preset, or describe a look, for example "make my forearm veins stand out but keep the skin natural".</p></div>
 <form id="ask"><textarea id="prompt" rows="2" placeholder="Describe the change" aria-label="Request"></textarea><div class="row"><label class="chk"><input type="checkbox" id="share" checked> Send the current frame, so it can see the picture</label><button class="main" id="send">Ask</button></div>
 <details id="pipe" hidden><summary>AI Pipe settings</summary><p class="hint">Get a token at <a href="https://aipipe.org/login" target="_blank" rel="noopener">aipipe.org/login</a>. It is kept in this browser only and lasts 7 days.</p>
 <label>Token<input type="password" id="token" autocomplete="off" spellcheck="false"></label><label>Model<input id="model" autocomplete="off" spellcheck="false" placeholder="gpt-5.4-mini"></label></details><p id="setup" class="hint" hidden></p></form></div>
-<div id="tools"><select id="preset" aria-label="Preset"><option value="">Presets</option></select><button id="levels" title="Set black and white points from this frame">Auto levels</button><button id="undo" disabled>Undo</button><button id="reset">Reset</button></div>
+<div id="tools"><select id="preset" aria-label="Preset"><option value="">Presets</option></select><button id="levels" title="Set black and white points from this frame">Auto levels</button><button id="undo" disabled>Undo</button><button id="reset" title="Back to the untouched clip">Reset</button></div>
 <div id="controls"></div></aside></main>
 <dialog id="dlg"><h2>Export</h2><div class="row"><label>From (s)<input id="from" type="number" min="0" step="0.1"></label><label>To (s)<input id="to" type="number" min="0" step="0.1"></label></div>
 <label>Size<select id="quality"><option value="share">Small, easy to send</option><option value="max">Best quality</option></select></label>

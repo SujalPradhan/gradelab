@@ -44,11 +44,13 @@ Because of `set`, `get` and `params`, Claude Code or Codex can also drive the op
 
 `npm test` runs the checks.
 
-## Hosted version (`docs/`)
+## Hosted version
 
-`docs/` is the same editor with no server: decoding, grading and export all happen in the browser. GitHub Pages serves it at https://sujalpradhan.github.io/gradelab/, and any other static host works too.
+The page at the top of this repository (`index.html`) is the same editor with no server: decoding, grading and export all happen in the browser. GitHub Pages serves it at https://sujalpradhan.github.io/gradelab/, and any other static host works too.
 Run it locally with `npm run site`, then open http://localhost:4800.
 
 Outside claude.ai the assistant uses [AI Pipe](https://aipipe.org). Paste your token under "AI Pipe settings". It stays in that browser and is never part of the files. Plain model names go to OpenAI, `provider/model` names to OpenRouter.
 
-`docs/demo.mp4` (used for export) and `docs/demo-light.mp4` (used while editing) are a personal clip. Anyone who can open the site can download it, so swap them before hosting publicly if that matters.
+`demo.mp4` is the original log clip, and a personal one. The page opens it untouched. Anyone who can open the site can download it, so swap it before hosting publicly if that matters.
+
+The assistant shows its own cursor while it works and drags each slider it changes. Press Escape, or touch the controls, to skip the animation.

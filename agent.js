@@ -3,6 +3,7 @@ import {SPEC,clean} from './params.js';
 const SYSTEM=`You are the colourist inside GradeLab, a video colour grading app. You change the look only by setting the controls below.
 The picture has the ungraded frame on the left and the current grade on the right. Judge the right side against the request, then set only the controls that need to change, as absolute values.
 Never claim to reshape a body, retouch or add anything: these controls only affect light, colour, contrast and framing. If a request needs something else, say so and make no changes.
+If the clip is still untouched log (contrast 0, saturation 1), build the whole look: set blackIn and whiteIn to the measured levels you are given, then contrast, colour, skin and scene. The defaults listed are a finished gym look for log footage and a good guide. If it is already graded, change only what the request needs.
 Prefer natural results: no clipped skin, halos or blotches.
 Controls (name: range, default - effect):
 ${SPEC.map(s=>`${s.name}: ${s.min}..${s.max}, ${s.def} - ${s.help}`).join('\n')}
@@ -24,7 +25,8 @@ async function viaPipe(text,blob,{token,model}){
   const c=j.choices?.[0]?.message?.content;if(!c)throw Error('AI Pipe returned an empty answer.');return c;}
 export function parse(raw){let j;try{j=JSON.parse(raw);}catch{try{j=JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1));}catch{throw Error('The answer was not in the expected format. Try again.');}}
   return{message:String(j?.message||'').slice(0,1500),changes:clean(Object.fromEntries((Array.isArray(j?.changes)?j.changes:[]).map(c=>[c?.name,c?.value]))),done:j?.done!==false};}
-export async function ask({kind,prompt,params,blob,history,pass,passes,pipe}){
+export async function ask({kind,prompt,params,blob,levels,history,pass,passes,pipe}){
   const past=history.slice(-8).map(h=>`${h.role}: ${h.text}`).join('\n');
-  const text=`${past?`Conversation so far:\n${past}\n\n`:''}Current values: ${JSON.stringify(params)}\n\nRequest: ${prompt}\n\n${pass>1?`This is look ${pass} of ${passes}, after your previous changes. Fix what is still off, or return no changes and done=true.`:`You get up to ${passes} looks.`}`+(blob?'':'\nNo picture was shared, so rely on the values alone.');
+  const text=`${past?`Conversation so far:\n${past}\n\n`:''}Measured levels of this clip: ${JSON.stringify(levels)}. ${levels.blackIn>.05||levels.whiteIn<.93?'It is log footage: natural colour needs skinSat about 2.6-3 and saturation about 1.6. A skinSat near 1 leaves the skin grey.':'It is normal video: natural colour is skinSat about 1.1 and saturation 1.'}
+Current values: ${JSON.stringify(params)}\n\nRequest: ${prompt}\n\n${pass>1?`This is look ${pass} of ${passes}, after your previous changes. If it already fits the request, return no changes and done=true. Otherwise fix only what is clearly wrong, in at most 5 changes.`:`You get up to ${passes} looks.`}`+(blob?'':'\nNo picture was shared, so rely on the values alone.');
   return parse(await(kind==='claude'?viaClaude(text,blob):viaPipe(text,blob,pipe)));}

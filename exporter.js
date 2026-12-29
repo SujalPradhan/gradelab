@@ -1,11 +1,11 @@
 // Decodes the original, grades every frame with the same engine as the preview, writes an MP4. All in this browser.
 import {Engine} from './engine.js';
-export async function exportVideo({file,params,start,end,quality,width,height,onProgress,signal}){
+export async function exportVideo({file,params,span,start,end,quality,width,height,onProgress,signal}){
   if(!('VideoEncoder'in window))throw Error('This browser cannot export video. Use a current Chrome, Edge or Safari.');
   const M=await import('./mediabunny.js'),input=new M.Input({source:new M.BlobSource(file),formats:M.ALL_FORMATS});
   try{
     const s=Math.max(1,1080/Math.min(width,height)),even=x=>Math.round(x/2)*2,w=even(width*s),h=even(height*s);
-    const eng=new Engine(document.createElement('canvas')),pad=document.createElement('canvas'),x=pad.getContext('2d');pad.width=width;pad.height=height;
+    const eng=new Engine(document.createElement('canvas')),pad=document.createElement('canvas');eng.span=span;const x=pad.getContext('2d');pad.width=width;pad.height=height;
     const output=new M.Output({format:new M.Mp4OutputFormat({fastStart:'in-memory'}),target:new M.BufferTarget()});
     const rate=(quality==='max'?12e6:3.2e6)*Math.max(1,w*h/2073600);
     const codec=await M.canEncodeVideo('avc',{width:w,height:h,bitrate:rate})?'avc':'vp9';

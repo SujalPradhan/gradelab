@@ -5,7 +5,7 @@
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test",
-    "site": "npx --yes http-server@14 docs -p 4800 -c-1 -o"
+    "site": "npx --yes http-server@14 . -a 127.0.0.1 -p 4800 -c-1 --no-dotfiles -o"
   },
   "license": "ISC",
   "dependencies": {

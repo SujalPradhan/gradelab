@@ -35,6 +35,8 @@ const T = [
 export const SPEC = T.map(([name,group,label,min,max,def,step,help])=>({name,group,label,min,max,def,step,help}));
 const BY = Object.fromEntries(SPEC.map(s=>[s.name,s]));
 export const DEFAULTS = Object.fromEntries(SPEC.map(s=>[s.name,s.def]));
+/** Every control at "no change": the clip looks exactly as it was shot. */
+export const NEUTRAL = {...DEFAULTS,blackIn:0,whiteIn:1,contrast:0,saturation:1,skinLight:1,definition:0,veins:0,skinSat:1,bronze:0,evenness:0,bgLight:1,wallDim:0,reds:0,coolShadows:0,vignette:0,grain:0};
 /** Keep only known names with finite numbers, clamped to range. Everything untrusted goes through here. */
 export function clean(changes){
   const out={};
