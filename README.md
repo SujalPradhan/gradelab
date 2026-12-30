@@ -49,18 +49,21 @@ Because of `set`, `get` and `params`, Claude Code or Codex can also drive the op
 The page at the top of this repository (`index.html`) is the same editor with no server: decoding, grading and export all happen in the browser. GitHub Pages serves it at https://sujalpradhan.github.io/gradelab/, and any other static host works too.
 Run it locally with `npm run site`, then open http://localhost:4800.
 
-It opens on the flat beach clip. **Try a sample clip** under the picture swaps in one of four clips, and the suggestion buttons (or **Surprise me**) show the assistant at work in one tap. With no AI connected they replay a saved look, so anyone can try it before signing in. **Before / after** shows a line on the picture you can drag.
+It opens on the flat beach clip. **Try a sample clip** under the picture swaps in one of four clips, and the suggestion buttons (or **Surprise me**) show the assistant at work in one tap. When the assistant is off or busy they replay a saved look, so the idea always comes across. **Before / after** shows a line on the picture you can drag.
 
-**Connect AI** (top right) offers, outside claude.ai:
+### The assistant on the hosted page
 
-- **Sign in with AI Pipe**: goes to aipipe.org and comes back signed in, no copy and paste. Tokens last 7 days; the page says when one has expired.
-- **Sign in with OpenRouter**: the OpenRouter PKCE flow, which creates a key on the person's own OpenRouter account.
-- **Use my Claude plan**: opens the claude.ai copy of GradeLab, where the assistant runs on the visitor's own Claude plan.
-- **Paste a key**: an AI Pipe token, or an OpenAI, OpenRouter or Anthropic key. Spaces, quotes and a leading "Bearer" are removed, and the kind of key is detected.
+Visitors don't sign in or paste anything. The page talks to a small server, `api/grade.js`, that holds one AI Pipe token, sends only GradeLab's own prompt and keeps everyone within limits: 12 requests per visitor per hour (one Ask uses up to 2) and 300 a day for everyone, both changeable. The counts reset if the server restarts, so AI Pipe's weekly budget on the token is the hard stop. Until the server is set up, the suggestions replay saved looks and the Ask box is off.
 
-Keys stay in that browser and are never part of the files. Plain model names go to OpenAI (through AI Pipe for AI Pipe tokens), `provider/model` names to OpenRouter.
+Set it up once on Vercel:
 
-Sign in with ChatGPT is not offered: as of December 2026, using a ChatGPT plan from another app is open to selected partners and to open-source apps that run on the user's own computer, not to hosted pages.
+1. At vercel.com, **Add New → Project**, import this repository, and deploy it as is (no build settings needed).
+2. In the project's **Settings → Environment Variables**, add `AIPIPE_TOKEN` with your token from https://aipipe.org/login, then **Redeploy**.
+3. Put the project's address in `config.js` (`SERVER='https://your-project.vercel.app/api/grade'`) so the GitHub Pages copy uses it. The Vercel copy finds it by itself.
+
+AI Pipe tokens last 7 days, so paste a fresh one into `AIPIPE_TOKEN` each week and redeploy. When it runs out, the page says the assistant is resting and replays saved looks. Optional settings: `PER_HOUR`, `PER_DAY`, `ALLOWED_ORIGINS`, `MODEL`.
+
+On claude.ai the page uses the visitor's own Claude plan instead.
 
 The sample clips are in `samples/`: a beach and a rocky shore from [Shotstack test media](https://github.com/shotstack/test-media) (CC0), the same beach made flat like log footage so the full grade shows, and a portrait from [Intel IoT DevKit sample videos](https://github.com/intel-iot-devkit/sample-videos) (CC BY 4.0). `samples/SOURCES.md` lists what was changed; the page credits them under the gallery.
 

@@ -3,7 +3,6 @@ import {SPEC,NEUTRAL,clean} from './params.js';
 import {ask,connect,onClaude} from './agent.js';
 import {exportVideo} from './exporter.js';
 import {Cursor} from './cursor.js';
-import {inspect,describe,check,aipipeSignIn,openrouterSignIn,finishSignIn,MODELS,NAMES} from './auth.js';
 import {IDEAS,LOOKS,ALIAS,adapt,SAMPLES,FRAME_FOR_OTHER_CLIPS} from './looks.js';
 const $=id=>document.getElementById(id),v=$('v'),view=$('view');
 let P={...NEUTRAL},base={...NEUTRAL},media=null,eng,exporting=false,showMask=false,dirty=false,undo=[],history=[],busy=false,kind=null,file=null,stopper=null,result=null;
@@ -115,7 +114,7 @@ async function agent(prompt,onReply,passes=2){
   if(!media)throw Error('Open a video first.');v.pause();mark();const levels=measured();pointer.show(kind==='claude'?'Claude':'Assistant','looking at the frame');
   try{for(let pass=1;pass<=passes;pass++){
     pointer.label(pass>1?'checking the result':'looking at the frame');pointer.watch($('view'));
-    const r=await ask({kind,prompt,params:P,levels,pass,passes,history,blob:$('share').checked?await shot():null,ai:key()});
+    const r=await ask({kind,prompt,params:P,levels,pass,passes,history,blob:await shot()});
     const n=await moves(r.changes,onReply(r));
     history.push({role:'user',text:pass>1?'(second look)':prompt},{role:'agent',text:r.message+' '+JSON.stringify(r.changes)});if(r.done||!n)break;}}
   finally{pointer.hide();}}
@@ -126,44 +125,20 @@ const nearBottom=()=>{const l=$('log');return l.scrollHeight-l.scrollTop-l.clien
 const scrollLog=()=>{if(nearBottom.was!==false)$('log').scrollTop=1e6;};
 $('log').addEventListener('scroll',()=>nearBottom.was=nearBottom(),{passive:true});
 /** A folded list of slider moves, so the conversation stays short. */
-function movesList(){const u=el('ul'),s=el('summary',{textContent:'Moving sliders…'}),d=el('details',{className:'moves'},s,u);$('log').append(d);let n=0;return x=>{n++;s.textContent=`${n} slider${n>1?'s':''} moved`;u.append(el('li',{textContent:x}));scrollLog();};}
+function movesList(){const u=el('ul'),s=el('summary'),d=el('details',{className:'moves',hidden:true},s,u);$('log').append(d);let n=0;return x=>{n++;d.hidden=false;s.textContent=`${n} slider${n>1?'s':''} moved`;u.append(el('li',{textContent:x}));scrollLog();};}
 function say(t,cls){const p=el('p',{textContent:t});if(cls)p.className=cls;$('log').append(p);scrollLog();return p;}
 async function run(t){if(busy)return;if(!media)return toast('Open a video first.');busy=true;for(const b of document.querySelectorAll('#agent button'))b.disabled=true;$('intro')?.remove();say(t,'you');
-  try{if(kind==='claude'||(kind==='key'&&key().key)){const w=say('Looking at the frame…','hint');
+  try{if(kind){const w=say('Looking at the frame…','hint');
       try{await agent(t,r=>{say(r.message);const line=movesList();if(r.done)w.remove();else $('log').append(w);return line;});}finally{w.remove();}}
-    else{say('This is a saved look, replayed. Connect an AI and it will look at your own frame and grade it for you.','hint');await replay(t);}}
-  catch(err){say(err.message,'err');if(/Connect AI|did not accept|expired/.test(err.message)&&kind==='key')$('aidlg').showModal();}
+    else{say('This is a saved look, replayed.','hint');await replay(t);}}
+  catch(err){say(err.message,'err');if(err.reason)console.warn('GradeLab assistant:',err.reason);if(err.replay&&(LOOKS[t]||ALIAS[t]))await replay(t).catch(()=>{});}
   finally{busy=false;for(const b of document.querySelectorAll('#agent button'))b.disabled=false;$('agent').scrollIntoView({block:'nearest',behavior:'smooth'});}}
-$('ask').addEventListener('submit',e=>{e.preventDefault();const t=$('prompt').value.trim();if(!t)return;if(kind==='key'&&!key().key){store.set('pending',t);return void openAI('Connect an AI first, then tap Ask again. Your request is kept.');}$('prompt').value='';run(t);});
+$('ask').addEventListener('submit',e=>{e.preventDefault();const t=$('prompt').value.trim();if(!t)return;$('prompt').value='';run(t);});
 $('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('ask').requestSubmit();}});
 
-// ---- connecting an AI
-const key=()=>{const i=inspect(store.get('key')||store.get('token')||'');return{kind:i.kind,key:i.problem?'':i.key,model:store.get('model')||''};};
-function pill(){const k=key();$('ai').textContent=kind==='claude'?'AI: your Claude plan':k.key?'AI: '+NAMES[k.kind]:'Connect AI';$('ai').classList.toggle('on',kind==='claude'||!!k.key);
-  $('model').placeholder=MODELS[k.kind]||MODELS.aipipe;$('forget').hidden=!k.key;}
-function openAI(msg){$('aimsg').textContent=msg||'';$('aimsg').classList.remove('err');const t=store.get('key')||store.get('token')||'';$('token').value=t;if(t)showKey(t);$('aidlg').showModal();}
-function showKey(raw,save){const i=inspect(raw),m=$('aimsg');m.textContent=describe(i);m.classList.toggle('err',!!i.problem&&i.problem!=='empty');
-  if(save&&i.kind&&!i.problem){store.set('key',i.key);store.set('token',null);pill();}if(save&&i.problem==='empty'){store.set('key',null);store.set('token',null);pill();}return i;}
-async function verify(raw){const i=showKey(raw,true);if(!i.kind||i.problem)return;const m=$('aimsg');m.textContent='Checking with '+NAMES[i.kind]+'…';
-  try{m.textContent=await check(i);m.classList.remove('err');}catch(e){m.textContent=e.message;m.classList.add('err');}}
-$('ai').onclick=()=>kind==='claude'?toast('This page uses your own Claude plan. Nothing to set up.'):openAI();
-$('token').addEventListener('input',()=>showKey($('token').value,true));$('token').addEventListener('change',()=>verify($('token').value));
-$('token').addEventListener('paste',()=>setTimeout(()=>verify($('token').value)));
-$('pasteBtn').onclick=async()=>{try{const t=await navigator.clipboard.readText();$('token').value=t;await verify(t);}catch{$('aimsg').textContent='This browser did not let the page read the clipboard. Tap the box and paste there instead.';}};
-$('model').value=store.get('model')||'';$('model').addEventListener('input',()=>store.set('model',$('model').value.trim()||null));
-$('share').checked=store.get('share')!=='0';$('share').onchange=()=>store.set('share',$('share').checked?'1':'0');
-$('signPipe').onclick=()=>{if($('prompt').value.trim())store.set('pending',$('prompt').value.trim());aipipeSignIn();};
-$('signOR').onclick=guard(()=>{if($('prompt').value.trim())store.set('pending',$('prompt').value.trim());return openrouterSignIn();});
-$('forget').onclick=()=>{store.set('key',null);store.set('token',null);$('token').value='';$('aimsg').textContent='Disconnected. Your key is removed from this browser.';pill();};
-$('aiclose').onclick=()=>$('aidlg').close();$('aidlg').addEventListener('close',()=>{pill();const t=store.get('pending');if(t&&key().key){store.set('pending',null);if(!$('prompt').value)$('prompt').value=t;}});
+// ---- the assistant: GradeLab's own server on the web, the visitor's Claude plan on claude.ai
 async function connectAI(){kind=await connect();
-  if(kind==='claude'){$('setup').hidden=true;}
-  else if(!kind){$('setup').hidden=false;$('setup').textContent='The assistant is not available in this view, so suggestions replay saved looks. The sliders and export still work.';$('ai').hidden=true;$('send').disabled=true;$('prompt').disabled=true;}
-  else{if(onClaude)$('useClaude').hidden=true;const back=await finishSignIn();
-    if(back?.key){store.set('key',back.key);store.set('token',null);pill();say(`Signed in with ${back.via}. Tap a suggestion and the AI will grade this frame.`,'hint');const t=store.get('pending');if(t){store.set('pending',null);$('prompt').value=t;}}
-    else if(back?.error)openAI(back.error);
-    else{const i=inspect(store.get('key')||store.get('token')||'');if(i.problem==='expired')say('Your AI Pipe token has expired. Tap Connect AI to sign in again. Until then, suggestions replay saved looks.','err');}}
-  pill();}
+  if(!kind){$('setup').hidden=false;$('setup').textContent='The assistant is switched off on this copy, so suggestions replay saved looks. The sliders and export still work.';$('send').disabled=true;$('prompt').disabled=true;}}
 
 // ---- export
 $('export').onclick=()=>{$('save').hidden=true;$('go').hidden=false;$('prog').hidden=true;$('exmsg').textContent='Made on this device from the full clip. Keep this page open and in front.';$('dlg').showModal();};
