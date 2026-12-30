@@ -2,7 +2,6 @@
 <meta name="claude:search" content="A video colour grading studio that runs in the browser. Open a log or normal clip, or try a sample, then tap a suggestion or describe a look and an assistant moves the sliders. Drag the line on the picture to compare before and after, then export an MP4. Also called a colour grader, log to Rec.709 tool or LUT-style video editor.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head><body>
 <claude-header><b>GradeLab</b><span id="name">Loading a sample clip</span><span class="sp"></span>
-<button id="ai" class="pill" aria-haspopup="dialog">Connect AI</button>
 <label class="btn">Open video<input type="file" id="file" accept="video/*,.mov,.mkv" class="vh"></label><button id="export" class="main" disabled>Export</button></claude-header>
 <main>
 <section id="stage"><div id="view"><canvas id="c" aria-label="Graded preview"></canvas><span id="badge" hidden></span>
@@ -19,17 +18,6 @@
 <div class="card"><h3>Instant looks</h3><div id="looks"></div>
 <div id="tools"><button id="levels" title="Set black and white points from this frame">Auto levels</button><button id="undo" disabled>Undo</button><button id="reset" title="Back to the untouched clip">Reset</button></div></div>
 <div id="controls" class="card"><h3>Fine-tune</h3></div></aside></main>
-<dialog id="aidlg" aria-labelledby="aih"><h2 id="aih">Connect an AI</h2>
-<p class="hint">The AI looks at one still from your clip and moves the sliders for you. Use whichever account you already have.</p>
-<div id="ways"><button id="signPipe" class="main">Sign in with AI Pipe</button><button id="signOR">Sign in with OpenRouter</button>
-<a id="useClaude" class="btn" href="https://claude.ai/artifact/P6NoLVQCiqL8JYPTxoBnoF" target="_blank" rel="noopener">Use my Claude plan</a></div>
-<details id="paste"><summary>Paste a key instead</summary><label for="token">AI Pipe token, or an OpenAI, OpenRouter or Anthropic key</label>
-<div class="row"><input type="password" id="token" autocomplete="off" spellcheck="false" autocapitalize="off"><button id="pasteBtn" type="button">Paste</button></div>
-<label for="model">Model</label><input id="model" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="gpt-5.4-mini"></details>
-<p id="aimsg" class="hint" aria-live="polite"></p>
-<label class="chk"><input type="checkbox" id="share" checked> Send one still so it can see the picture</label>
-<p class="hint small">Your key stays in this browser. Only the still and the slider values go to the AI you pick, never the video.</p>
-<div class="row end"><button id="forget" type="button">Disconnect</button><button id="aiclose" class="main" type="button">Done</button></div></dialog>
 <dialog id="dlg"><h2>Export</h2><div class="row"><label>From (s)<input id="from" type="number" min="0" step="0.1"></label><label>To (s)<input id="to" type="number" min="0" step="0.1"></label></div>
 <label>Size<select id="quality"><option value="share">Small, easy to send</option><option value="max">Best quality</option></select></label>
 <progress id="prog" max="1" value="0" hidden></progress><p id="exmsg" class="hint"></p><div class="row end"><button id="cancel">Close</button><button id="go" class="main">Export</button><button id="save" class="main" hidden>Save video</button></div></dialog>

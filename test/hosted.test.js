@@ -1,13 +1,25 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {tidy,inspect,describe} from '../auth.js';
 import {LOOKS,adapt,SAMPLES} from '../looks.js';
 import {clean} from '../params.js';
+import handler,{take,check,expiry,resetLimits} from '../api/grade.js';
 const jwt=exp=>'eyJhbGciOiJIUzI1NiJ9.'+Buffer.from(JSON.stringify({email:'a@b.c',exp})).toString('base64url')+'.sig';
-test('pasted tokens are cleaned up',()=>{
-  for(const raw of[`  Bearer ${jwt(2e9)}\n`,`"${jwt(2e9)}"`,`AIPIPE_TOKEN=${jwt(2e9)}`,`${jwt(2e9).slice(0,30)}\n${jwt(2e9).slice(30)}`])assert.equal(tidy(raw),jwt(2e9));});
-test('key kinds and expiry are recognised',()=>{
-  assert.equal(inspect(jwt(2e9)).kind,'aipipe');assert.equal(inspect(jwt(1e9)).problem,'expired');assert.match(describe(inspect(jwt(1e9))),/expired/);
-  assert.equal(inspect('sk-or-v1-'+'a'.repeat(40)).kind,'openrouter');assert.equal(inspect('sk-ant-api03-'+'a'.repeat(40)).kind,'anthropic');assert.equal(inspect('sk-proj-'+'a'.repeat(40)).kind,'openai');
-  assert.equal(inspect('abc').problem,'short');assert.equal(inspect('').problem,'empty');assert.match(describe(inspect(jwt(Date.now()/1000+3*864e2))),/a@b.c, good for/);});
 test('one-tap looks stay inside the control ranges',()=>{for(const l of Object.values(LOOKS))for(const a of[adapt(l,false),adapt(l,true),adapt(l,false,false)])assert.deepEqual(clean(a),a);
   for(const s of SAMPLES)if(s.frame)assert.deepEqual(clean(s.frame),s.frame);});
+test('limits per visitor and per day',()=>{resetLimits();const t0=Date.parse('2027-01-05T10:00:00Z');
+  for(let i=0;i<3;i++)assert.equal(take('1.1.1.1',t0+i,3,5).wait,0);assert.ok(take('1.1.1.1',t0+5,3,5).wait>0);
+  assert.equal(take('2.2.2.2',t0,3,5).wait,0);assert.equal(take('3.3.3.3',t0,3,5).wait,0);assert.equal(take('4.4.4.4',t0,3,5).why,'day');
+  assert.equal(take('1.1.1.1',t0+36e5+10,3,99).wait,0);});
+test('only GradeLab-shaped requests pass',()=>{assert.equal(check({text:'warmer'}),'');assert.equal(check({text:'x',image:'data:image/jpeg;base64,AAAA'}),'');
+  assert.ok(check({text:''}));assert.ok(check({text:'x',image:'https://evil'}));assert.ok(check({text:'x'.repeat(20000)}));assert.equal(expiry(jwt(123)),123);assert.equal(expiry('junk'),null);});
+const call=(body,headers={})=>new Promise(done=>{const res={headers:{},setHeader(k,v){this.headers[k]=v;},end(b){done({code:this.statusCode,headers:this.headers,body:JSON.parse(b||'{}')});}};
+  handler({method:'POST',headers:{origin:'https://sujalpradhan.github.io',host:'gradelab.vercel.app','x-forwarded-for':'9.9.9.9',...headers},body},res);});
+test('the server keeps the key and refuses what it should',async()=>{resetLimits();const real=globalThis.fetch;let sent=null;
+  globalThis.fetch=async(url,o)=>{sent={url,o};return new Response(JSON.stringify({choices:[{message:{content:'{"message":"ok","changes":[]}'}}]}),{status:200});};
+  try{delete process.env.AIPIPE_TOKEN;assert.equal((await call({text:'x'})).code,503);
+    process.env.AIPIPE_TOKEN=jwt(1);assert.match((await call({text:'x'})).body.error,/expired/);
+    process.env.AIPIPE_TOKEN=jwt(2e9);assert.equal((await call({text:'x'},{origin:'https://evil.example'})).code,403);
+    const r=await call({text:'warmer'});assert.equal(r.code,200);assert.equal(r.body.content,'{"message":"ok","changes":[]}');
+    assert.equal(sent.url,'https://aipipe.org/openai/v1/chat/completions');assert.equal(sent.o.headers.authorization,'Bearer '+jwt(2e9));
+    const b=JSON.parse(sent.o.body);assert.match(b.messages[0].content,/colourist inside GradeLab/);assert.ok(!JSON.stringify(r).includes(jwt(2e9)));
+    process.env.PER_HOUR='1';const l=await call({text:'again'});assert.equal(l.code,429);assert.equal(l.body.say,'limit');}
+  finally{globalThis.fetch=real;delete process.env.PER_HOUR;delete process.env.AIPIPE_TOKEN;}});
